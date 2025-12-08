@@ -26,7 +26,8 @@
 <h2>Pyodide + Accéléromètre (courbes)</h2>
 
 <p>
-  <button id="btn-accel" onclick="requestAccel()">Activer les capteurs</button>
+  <!-- IMPORTANT: on appelle window.requestAccel -->
+  <button onclick="window.requestAccel()">Activer les capteurs</button>
 </p>
 
 <div id="values">En attente...</div>
@@ -45,7 +46,7 @@
 function log(msg) {
   console.log(msg);
   const logEl = document.getElementById("log");
-  logEl.textContent += msg + "\\n";
+  logEl.textContent += msg + "\n";
 }
 
 // ----------------------------------------------------
@@ -63,7 +64,8 @@ function handleMotion(event){
   };
 }
 
-async function requestAccel(){
+// IMPORTANT: on met la fonction sur window
+window.requestAccel = async function (){
   log("requestAccel() appelée");
 
   if (!("DeviceMotionEvent" in window)) {
@@ -97,7 +99,7 @@ async function requestAccel(){
     log("Erreur dans requestAccel: " + e);
     alert("Erreur en demandant l'accès aux capteurs (voir console).");
   }
-}
+};
 
 window.getAccelXYZ = function(){
   const a = window.lastAccel || {x:0,y:0,z:0};
@@ -164,7 +166,7 @@ log("Pyodide chargé.");
 await pyodide.runPythonAsync(`
 from js import window, document
 import math
-from pyodide.ffi import create_proxy   # <-- important
+from pyodide.ffi import create_proxy
 
 class AccelSensor:
     def get_xyz(self):
@@ -188,10 +190,9 @@ def update(*args, **kwargs):
     )
     window.addAccelPoint(x, y, z)
 
-# on crée un proxy JS pour la fonction Python
 update_proxy = create_proxy(update)
 window.setInterval(update_proxy, 200)
-`)
+`);
 log("Python prêt (boucle update installée).");
 
 </script>
