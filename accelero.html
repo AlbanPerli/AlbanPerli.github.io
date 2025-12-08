@@ -164,6 +164,7 @@ log("Pyodide chargé.");
 await pyodide.runPythonAsync(`
 from js import window, document
 import math
+from pyodide.ffi import create_proxy   # <-- important
 
 class AccelSensor:
     def get_xyz(self):
@@ -171,24 +172,26 @@ class AccelSensor:
         x = float(xyz[0] or 0.0)
         y = float(xyz[1] or 0.0)
         z = float(xyz[2] or 0.0)
-        return x,y,z
+        return x, y, z
 
     def get_magnitude(self):
-        x,y,z = self.get_xyz()
+        x, y, z = self.get_xyz()
         return math.sqrt(x*x + y*y + z*z)
 
 accel = AccelSensor()
 
-def update():
-    x,y,z = accel.get_xyz()
+def update(*args, **kwargs):
+    x, y, z = accel.get_xyz()
     m = accel.get_magnitude()
     document.getElementById("values").innerText = (
         f"x={x:.2f}, y={y:.2f}, z={z:.2f}, |a|={m:.2f}"
     )
     window.addAccelPoint(x, y, z)
 
-window.setInterval(update, 200)
-`);
+# on crée un proxy JS pour la fonction Python
+update_proxy = create_proxy(update)
+window.setInterval(update_proxy, 200)
+`)
 log("Python prêt (boucle update installée).");
 
 </script>
