@@ -1,0 +1,184 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Pyodide Accéléromètre + Courbes</title>
+<style>
+  body { font-family: sans-serif; padding: 20px; }
+  #values { font-size: 1.1em; margin-top: 10px; }
+  button { padding: 10px 15px; font-size: 1em; }
+  #chart-container {
+    margin-top: 20px;
+    height: 300px;
+  }
+</style>
+</head>
+
+<body>
+
+<h2>Pyodide + Accéléromètre (courbes)</h2>
+
+<p>
+  <button onclick="requestAccel()">Activer les capteurs</button>
+</p>
+
+<div id="values">En attente...</div>
+
+<div id="chart-container">
+  <canvas id="accelChart"></canvas>
+</div>
+
+<!-- Chart.js -->
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+<script type="module">
+
+// ------------------------------------------------------------------
+//  Glue JS Accéléromètre
+// ------------------------------------------------------------------
+
+window.lastAccel = { x: 0, y: 0, z: 0 };
+
+function handleMotion(event){
+  const a = event.accelerationIncludingGravity || event.acceleration || {};
+  window.lastAccel = {
+    x: a.x || 0,
+    y: a.y || 0,
+    z: a.z || 0,
+  };
+}
+
+async function requestAccel(){
+  if (typeof DeviceMotionEvent !== "undefined" &&
+      typeof DeviceMotionEvent.requestPermission === "function") {
+    // iOS
+    const ok = await DeviceMotionEvent.requestPermission();
+    if (ok === "granted") {
+      window.addEventListener("devicemotion", handleMotion);
+    }
+  } else {
+    // Android / Desktop
+    window.addEventListener("devicemotion", handleMotion);
+  }
+}
+
+window.getAccelXYZ = function(){
+  const a = window.lastAccel || {x:0,y:0,z:0};
+  return [a.x, a.y, a.z];
+};
+
+
+// ------------------------------------------------------------------
+//  Chart.js : courbes X, Y, Z
+// ------------------------------------------------------------------
+
+const ctx = document.getElementById("accelChart").getContext("2d");
+
+const maxPoints = 200;
+
+const accelChart = new Chart(ctx, {
+  type: "line",
+  data: {
+    labels: [],
+    datasets: [
+      {
+        label: "X",
+        data: [],
+        borderWidth: 1,
+        tension: 0.2,
+        pointRadius: 0,
+      },
+      {
+        label: "Y",
+        data: [],
+        borderWidth: 1,
+        tension: 0.2,
+        pointRadius: 0,
+      },
+      {
+        label: "Z",
+        data: [],
+        borderWidth: 1,
+        tension: 0.2,
+        pointRadius: 0,
+      },
+    ],
+  },
+  options: {
+    responsive: true,
+    animation: false,
+    scales: {
+      x: {
+        display: false
+      },
+      y: {
+        title: { display: true, text: "Acceleration (m/s²)" }
+      }
+    }
+  }
+});
+
+// Fonction appelée depuis Python
+window.addAccelPoint = function(x, y, z) {
+  const labels = accelChart.data.labels;
+  const datasets = accelChart.data.datasets;
+
+  labels.push("");  // on n'affiche pas vraiment l'axe X, juste un indice
+  datasets[0].data.push(x);
+  datasets[1].data.push(y);
+  datasets[2].data.push(z);
+
+  if (labels.length > maxPoints) {
+    labels.shift();
+    datasets.forEach(d => d.data.shift());
+  }
+
+  accelChart.update("none"); // pas d'animation pour que ça soit fluide
+};
+
+
+// ------------------------------------------------------------------
+//  Pyodide
+// ------------------------------------------------------------------
+
+import { loadPyodide } from "https://cdn.jsdelivr.net/pyodide/v0.24.1/full/pyodide.mjs";
+
+const pyodide = await loadPyodide();
+
+await pyodide.runPythonAsync(`
+from js import window, document
+import math
+
+class AccelSensor:
+    def get_xyz(self):
+        xyz = window.getAccelXYZ()
+        x = float(xyz[0] or 0.0)
+        y = float(xyz[1] or 0.0)
+        z = float(xyz[2] or 0.0)
+        return x,y,z
+
+    def get_magnitude(self):
+        x,y,z = self.get_xyz()
+        return math.sqrt(x*x + y*y + z*z)
+
+accel = AccelSensor()
+
+def update():
+    x,y,z = accel.get_xyz()
+    m = accel.get_magnitude()
+    # texte brut
+    document.getElementById("values").innerText = (
+        f"x={x:.2f}, y={y:.2f}, z={z:.2f}, |a|={m:.2f}"
+    )
+    # ajout du point dans les courbes
+    window.addAccelPoint(x, y, z)
+
+# appel toutes les 100 ms
+window.setInterval(update, 100)
+`);
+
+</script>
+
+</body>
+</html>
