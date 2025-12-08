@@ -3,14 +3,20 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Pyodide Accéléromètre + Courbes</title>
+<title>Pyodide Accéléromètre + Courbes (debug)</title>
 <style>
   body { font-family: sans-serif; padding: 20px; }
   #values { font-size: 1.1em; margin-top: 10px; }
   button { padding: 10px 15px; font-size: 1em; }
-  #chart-container {
+  #chart-container { margin-top: 20px; height: 300px; }
+  #log {
     margin-top: 20px;
-    height: 300px;
+    padding: 10px;
+    border: 1px solid #ccc;
+    font-size: 0.8em;
+    max-height: 200px;
+    overflow: auto;
+    white-space: pre-wrap;
   }
 </style>
 </head>
@@ -20,7 +26,7 @@
 <h2>Pyodide + Accéléromètre (courbes)</h2>
 
 <p>
-  <button onclick="requestAccel()">Activer les capteurs</button>
+  <button id="btn-accel" onclick="requestAccel()">Activer les capteurs</button>
 </p>
 
 <div id="values">En attente...</div>
@@ -29,14 +35,22 @@
   <canvas id="accelChart"></canvas>
 </div>
 
+<pre id="log"></pre>
+
 <!-- Chart.js -->
 <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
 
 <script type="module">
+// ----------------- utils log -----------------
+function log(msg) {
+  console.log(msg);
+  const logEl = document.getElementById("log");
+  logEl.textContent += msg + "\\n";
+}
 
-// ------------------------------------------------------------------
+// ----------------------------------------------------
 //  Glue JS Accéléromètre
-// ------------------------------------------------------------------
+// ----------------------------------------------------
 
 window.lastAccel = { x: 0, y: 0, z: 0 };
 
@@ -50,16 +64,38 @@ function handleMotion(event){
 }
 
 async function requestAccel(){
-  if (typeof DeviceMotionEvent !== "undefined" &&
-      typeof DeviceMotionEvent.requestPermission === "function") {
-    // iOS
-    const ok = await DeviceMotionEvent.requestPermission();
-    if (ok === "granted") {
+  log("requestAccel() appelée");
+
+  if (!("DeviceMotionEvent" in window)) {
+    log("DeviceMotionEvent n'est pas disponible dans ce navigateur.");
+    alert("DeviceMotionEvent non supporté sur ce navigateur / appareil.");
+    return;
+  }
+
+  log("DeviceMotionEvent est disponible.");
+
+  try {
+    // Cas iOS: DeviceMotionEvent.requestPermission existe
+    if (typeof DeviceMotionEvent.requestPermission === "function") {
+      log("DeviceMotionEvent.requestPermission est disponible (iOS).");
+      const res = await DeviceMotionEvent.requestPermission();
+      log("Résultat requestPermission: " + res);
+      if (res === "granted") {
+        window.addEventListener("devicemotion", handleMotion);
+        log("Écouteur devicemotion ajouté (iOS).");
+      } else {
+        alert("Permission capteurs refusée : " + res);
+      }
+    } else {
+      // Cas Android / autres
+      log("Pas de requestPermission, on ajoute directement l'écouteur devicemotion.");
       window.addEventListener("devicemotion", handleMotion);
+      log("Écouteur devicemotion ajouté (non-iOS).");
     }
-  } else {
-    // Android / Desktop
-    window.addEventListener("devicemotion", handleMotion);
+  } catch (e) {
+    console.error(e);
+    log("Erreur dans requestAccel: " + e);
+    alert("Erreur en demandant l'accès aux capteurs (voir console).");
   }
 }
 
@@ -69,12 +105,11 @@ window.getAccelXYZ = function(){
 };
 
 
-// ------------------------------------------------------------------
+// ----------------------------------------------------
 //  Chart.js : courbes X, Y, Z
-// ------------------------------------------------------------------
+// ----------------------------------------------------
 
 const ctx = document.getElementById("accelChart").getContext("2d");
-
 const maxPoints = 200;
 
 const accelChart = new Chart(ctx, {
@@ -82,49 +117,27 @@ const accelChart = new Chart(ctx, {
   data: {
     labels: [],
     datasets: [
-      {
-        label: "X",
-        data: [],
-        borderWidth: 1,
-        tension: 0.2,
-        pointRadius: 0,
-      },
-      {
-        label: "Y",
-        data: [],
-        borderWidth: 1,
-        tension: 0.2,
-        pointRadius: 0,
-      },
-      {
-        label: "Z",
-        data: [],
-        borderWidth: 1,
-        tension: 0.2,
-        pointRadius: 0,
-      },
+      { label: "X", data: [], borderWidth: 1, tension: 0.2, pointRadius: 0 },
+      { label: "Y", data: [], borderWidth: 1, tension: 0.2, pointRadius: 0 },
+      { label: "Z", data: [], borderWidth: 1, tension: 0.2, pointRadius: 0 },
     ],
   },
   options: {
     responsive: true,
     animation: false,
     scales: {
-      x: {
-        display: false
-      },
-      y: {
-        title: { display: true, text: "Acceleration (m/s²)" }
-      }
+      x: { display: false },
+      y: { title: { display: true, text: "Acceleration (m/s²)" } }
     }
   }
 });
 
-// Fonction appelée depuis Python
+// appelée depuis Python
 window.addAccelPoint = function(x, y, z) {
   const labels = accelChart.data.labels;
   const datasets = accelChart.data.datasets;
 
-  labels.push("");  // on n'affiche pas vraiment l'axe X, juste un indice
+  labels.push("");
   datasets[0].data.push(x);
   datasets[1].data.push(y);
   datasets[2].data.push(z);
@@ -133,18 +146,20 @@ window.addAccelPoint = function(x, y, z) {
     labels.shift();
     datasets.forEach(d => d.data.shift());
   }
-
-  accelChart.update("none"); // pas d'animation pour que ça soit fluide
+  accelChart.update("none");
 };
 
 
-// ------------------------------------------------------------------
+// ----------------------------------------------------
 //  Pyodide
-// ------------------------------------------------------------------
+// ----------------------------------------------------
 
 import { loadPyodide } from "https://cdn.jsdelivr.net/pyodide/v0.24.1/full/pyodide.mjs";
 
+log("Chargement de Pyodide...");
+
 const pyodide = await loadPyodide();
+log("Pyodide chargé.");
 
 await pyodide.runPythonAsync(`
 from js import window, document
@@ -167,16 +182,14 @@ accel = AccelSensor()
 def update():
     x,y,z = accel.get_xyz()
     m = accel.get_magnitude()
-    # texte brut
     document.getElementById("values").innerText = (
         f"x={x:.2f}, y={y:.2f}, z={z:.2f}, |a|={m:.2f}"
     )
-    # ajout du point dans les courbes
     window.addAccelPoint(x, y, z)
 
-# appel toutes les 100 ms
-window.setInterval(update, 100)
+window.setInterval(update, 200)
 `);
+log("Python prêt (boucle update installée).");
 
 </script>
 
