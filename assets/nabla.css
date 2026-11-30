@@ -1,0 +1,292 @@
+/* Thème Nabla — support de formation « Approprions-nous l'IA »
+   Reprend le style des supports Keynote existants : fond bleu nuit, texte blanc, accent cyan,
+   blocs encadrés en pointillés. Chargé APRÈS charte.css : les variables --c-… de la charte
+   sont redéfinies ici avec les couleurs Nabla. */
+
+:root {
+  /* Couleurs Nabla (relevées sur le support Keynote) */
+  --n-fond: #0A0618;
+  --n-fond-ecran: #05030D;
+  --n-bloc: #1E1E1E;
+  --n-code: #120E26;
+  --n-texte: #FFFFFF;
+  --n-doux: #A9B1C6;
+  --n-cyan: #6EC9E8;
+  --n-bleu: #478AF4;
+  --n-violet: #A99BE8;
+  --n-vert: #5FD3A0;
+  --n-orange: #F2B35B;
+  --n-rouge: #F07167;
+  --n-bordure: rgba(255, 255, 255, .16);
+  --n-texte-sur-cyan: #0A0618;
+
+  /* Variables de la charte web, alignées sur Nabla */
+  --c-primaire: var(--n-cyan);
+  --c-secondaire: var(--n-texte);
+  --c-accent: var(--n-bleu);
+  --c-fond: var(--n-fond);
+  --c-surface: var(--n-bloc);
+  --c-texte: var(--n-texte);
+  --c-texte-doux: var(--n-doux);
+  --c-bordure: var(--n-bordure);
+  --c-succes: var(--n-vert);
+  --c-alerte: var(--n-orange);
+  --c-erreur: var(--n-rouge);
+  --font-titres: "Avenir Next", "Montserrat", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  --font-texte: "Avenir Next", "Montserrat", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  --font-code: "SF Mono", Menlo, Consolas, "Liberation Mono", monospace;
+  --rayon: 6px;
+}
+
+/* Version claire (bouton « Version claire ») : économise l'encre à l'impression */
+body.clair {
+  --n-fond: #FFFFFF;
+  --n-fond-ecran: #E9ECF2;
+  --n-bloc: #F2F5F9;
+  --n-code: #F3F6FA;
+  --n-texte: #0A0618;
+  --n-doux: #4B5563;
+  --n-cyan: #1784AD;
+  --n-bleu: #2F6FDB;
+  --n-violet: #6B5BC4;
+  --n-vert: #1F8A5B;
+  --n-orange: #B36B00;
+  --n-rouge: #C0392B;
+  --n-bordure: rgba(10, 6, 24, .14);
+  --n-texte-sur-cyan: #FFFFFF;
+}
+
+/* ---------- Page à l'écran ---------- */
+html, body { background: var(--n-fond-ecran); }
+body { color: var(--n-texte); font-family: var(--font-texte); }
+
+main.support {
+  container-type: inline-size;
+  max-width: 1180px;
+  margin: 0 auto;
+  padding: 76px 24px 60px;
+}
+
+/* ---------- Diapositive : 16:9, tout est en em (taille de base = 1/64 de la largeur) ---------- */
+.diapo {
+  position: relative;
+  aspect-ratio: 16 / 9;
+  overflow: hidden;
+  font-size: calc(100cqw / 54);
+  line-height: 1.45;
+  background: var(--n-fond);
+  color: var(--n-texte);
+  padding: 2.4em 3.4em 3.2em;
+  margin: 0 0 28px;
+  border-radius: 6px;
+  box-shadow: 0 6px 28px rgba(0, 0, 0, .35);
+  display: flex;
+  flex-direction: column;
+}
+.diapo h1, .diapo h2, .diapo h3, .diapo h4 { color: var(--n-texte); font-family: var(--font-titres); margin: 0; }
+.diapo h2 { font-size: 1.35em; font-weight: 500; margin-bottom: 1em; letter-spacing: .01em; }
+.diapo h3 { font-size: 1.05em; font-weight: 600; color: var(--n-cyan); margin: 0 0 .45em; }
+.diapo p { margin: 0 0 .7em; }
+.diapo ul, .diapo ol { margin: 0 0 .7em; padding-left: 1.3em; }
+.diapo li { margin: 0 0 .35em; }
+.diapo li::marker { color: var(--n-cyan); }
+.diapo a { color: var(--n-cyan); }
+.diapo b, .diapo strong { font-weight: 700; }
+.diapo code { font-family: var(--font-code); font-size: .88em; background: var(--n-code); padding: .05em .35em; border-radius: 4px; color: var(--n-cyan); }
+.diapo img { max-width: 100%; }
+.diapo .doux, .diapo small { color: var(--n-doux); }
+.diapo .petit { font-size: .85em; }
+.diapo .cle { color: var(--n-cyan); font-weight: 700; }
+.corps { flex: 1; min-height: 0; align-content: start; }
+.corps img, .image-inseree { max-height: 20em; border-radius: 4px; }
+
+/* Couverture */
+.diapo.couverture {
+  background: #2F7FD6 url("fond-couverture.jpg") center / cover no-repeat;
+  color: #fff; align-items: center; justify-content: center; text-align: center;
+}
+.diapo.couverture .logo { width: 8.5em; margin-bottom: 1.2em; }
+.diapo.couverture h1 { color: #fff; font-size: 2.1em; font-weight: 600; margin-bottom: .4em; }
+.diapo.couverture .sous-titre { font-size: 1.1em; margin: 0 0 .3em; }
+.diapo.couverture .mention { font-size: .85em; opacity: .9; margin-top: 1.4em; }
+.diapo.couverture .niveau { color: #fff; }
+
+/* Diapositive de section / phrase clé (« Voir le prompt comme un programme… ») */
+.diapo.section { align-items: center; justify-content: center; text-align: center; }
+.diapo.section .kicker {
+  color: var(--n-cyan); text-transform: uppercase; letter-spacing: .18em; font-size: .8em; font-weight: 600; margin-bottom: 1.2em;
+}
+.diapo.section .enonce { font-size: 1.75em; font-weight: 400; max-width: 26em; margin: 0 auto .6em; }
+.diapo.section .enonce b { font-weight: 700; }
+.diapo.section .detail { color: var(--n-doux); font-size: .95em; max-width: 34em; }
+.diapo.section::after {
+  content: ""; position: absolute; left: 50%; bottom: 2.4em; width: 1.6em; height: 1.4em; transform: translateX(-50%);
+  background: url("triangle-nabla.png") center / contain no-repeat; opacity: .9;
+}
+
+/* Blocs pointillés (structure d'un prompt) */
+.blocs { display: flex; flex-direction: column; gap: .9em; }
+.blocs.ligne { flex-direction: row; align-items: stretch; }
+.bloc {
+  border: 2px dashed var(--n-cyan); background: var(--n-bloc); color: var(--n-texte);
+  padding: .85em 1.2em; text-align: center; font-size: .9em; border-radius: 2px;
+}
+.bloc.actif { background: var(--n-cyan); color: var(--n-texte-sur-cyan); font-weight: 700; border-style: solid; }
+.bloc.clair { background: #fff; color: var(--n-cyan); border-style: solid; }
+.bloc.gauche { text-align: left; }
+.bloc .titre-bloc { display: block; font-weight: 700; color: var(--n-cyan); margin-bottom: .3em; }
+.bloc.actif .titre-bloc { color: inherit; }
+
+/* Encadré de prompt / de code */
+.prompt {
+  font-family: var(--font-code); font-size: .78em; line-height: 1.5; white-space: pre-wrap;
+  background: var(--n-code); color: var(--n-texte); border-left: 3px solid var(--n-cyan);
+  padding: .9em 1.1em; border-radius: 4px; margin: 0 0 .8em;
+}
+.diapo .var { color: var(--n-orange); font-weight: 700; }
+.espace-haut { margin-top: 1em; }
+.prompt .cle { color: var(--n-cyan); }
+.prompt .com { color: var(--n-doux); font-style: italic; }
+.prompt.compact { font-size: .66em; line-height: 1.4; padding: .7em 1em; }
+.prompt.mauvais { border-left-color: var(--n-rouge); }
+.prompt.bon { border-left-color: var(--n-vert); }
+.etiquette { font-size: .7em; text-transform: uppercase; letter-spacing: .14em; color: var(--n-doux); margin: 0 0 .3em; display: block; }
+
+/* Grilles */
+.grille-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 1.6em; align-items: start; }
+.grille-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1.2em; align-items: start; }
+.grille-4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 1em; align-items: start; }
+.grille-1-2 { display: grid; grid-template-columns: 1fr 2fr; gap: 1.6em; align-items: start; }
+.grille-2-1 { display: grid; grid-template-columns: 2fr 1fr; gap: 1.6em; align-items: start; }
+
+/* Cartes */
+.carte { background: var(--n-bloc); border: 1px solid var(--n-bordure); border-radius: var(--rayon); padding: .9em 1.1em; font-size: .9em; }
+.carte h3 { font-size: 1.05em; }
+.carte p:last-child, .carte ul:last-child { margin-bottom: 0; }
+a.carte { display: block; color: inherit; text-decoration: none; }
+a.carte:hover { border-color: var(--n-cyan); }
+
+/* Schéma « fonction » : entrées → prompt → sorties */
+.fonction { display: flex; align-items: center; gap: 1em; margin: .6em 0 1em; }
+.fonction .es { flex: 1; display: flex; flex-direction: column; gap: .5em; }
+.fonction .es span {
+  display: block; border: 1px solid var(--n-bordure); background: var(--n-bloc); border-radius: var(--rayon);
+  padding: .45em .8em; font-size: .85em;
+}
+.fonction .es .titre-es { border: 0; background: none; padding: 0; color: var(--n-doux); font-size: .72em; text-transform: uppercase; letter-spacing: .14em; }
+.fonction .boite {
+  flex: 1.1; border: 2px dashed var(--n-cyan); background: var(--n-bloc); text-align: center;
+  padding: 1.2em 1em; font-size: .95em;
+}
+.fonction .boite b { display: block; color: var(--n-cyan); font-size: 1.1em; margin-bottom: .2em; }
+.fonction .fleche { color: var(--n-cyan); font-size: 1.8em; line-height: 1; }
+
+/* Chaîne d'étapes */
+.chaine { display: flex; align-items: stretch; gap: .5em; margin: .4em 0 1em; }
+.chaine .etape { flex: 1; border: 2px dashed var(--n-cyan); background: var(--n-bloc); padding: .7em .8em; font-size: .82em; text-align: center; }
+.chaine .etape b { display: block; color: var(--n-cyan); margin-bottom: .2em; }
+.chaine .lien { align-self: center; color: var(--n-cyan); font-size: 1.3em; }
+.chaine.verticale { flex-direction: column; }
+.chaine.verticale .etape { padding: .5em .8em; }
+
+/* Tableaux */
+.diapo table { width: 100%; border-collapse: collapse; font-size: .82em; margin: 0 0 .8em; }
+.diapo th, .diapo td { padding: .45em .7em; border-bottom: 1px solid var(--n-bordure); text-align: left; vertical-align: top; }
+.diapo th { background: var(--n-bloc); color: var(--n-cyan); font-weight: 600; }
+.diapo td:empty { height: 2.4em; }
+.diapo td.ok { color: var(--n-vert); }
+.diapo td.ko { color: var(--n-rouge); }
+
+/* Encadrés */
+.astuce, .attention, .retenir {
+  border-left: 3px solid var(--n-cyan); background: var(--n-bloc); padding: .65em 1em; border-radius: 4px; font-size: .88em; margin: 0 0 .8em;
+}
+.attention { border-left-color: var(--n-orange); }
+.retenir { border-left-color: var(--n-vert); }
+.astuce::before, .attention::before, .retenir::before { font-weight: 700; margin-right: .4em; }
+.astuce::before { content: "Astuce —"; color: var(--n-cyan); }
+.attention::before { content: "Attention —"; color: var(--n-orange); }
+.retenir::before { content: "À retenir —"; color: var(--n-vert); }
+
+/* Exercices */
+.diapo.exercice h2 { display: flex; align-items: center; gap: .6em; flex-wrap: wrap; }
+.niveau, .duree {
+  display: inline-block; font-size: .62em; font-weight: 600; padding: .2em .7em; border-radius: 999px;
+  border: 1px solid currentColor; letter-spacing: .04em; vertical-align: middle;
+}
+.niveau.n1 { color: var(--n-cyan); }
+.niveau.n2 { color: var(--n-bleu); }
+.niveau.n3 { color: var(--n-violet); }
+.duree { color: var(--n-doux); }
+.consigne { font-size: .92em; }
+.livrable { border: 1px dashed var(--n-cyan); padding: .55em .9em; font-size: .85em; border-radius: 4px; margin-top: .4em; }
+.livrable::before { content: "Livrable : "; color: var(--n-cyan); font-weight: 700; }
+.donnees { font-family: var(--font-code); font-size: .7em; line-height: 1.45; white-space: pre-wrap; background: var(--n-code); padding: .7em .9em; border-radius: 4px; margin: 0 0 .7em; }
+
+/* Programme */
+.programme { width: 100%; }
+.programme td:first-child { white-space: nowrap; color: var(--n-cyan); font-weight: 600; width: 7.5em; }
+
+/* Pied de diapositive (ajouté automatiquement par editeur.js, non enregistré) */
+.pied {
+  position: absolute; left: 3.4em; right: 3.4em; bottom: 1.1em; display: flex; justify-content: space-between; align-items: center;
+  font-size: .62em; color: var(--n-doux); pointer-events: none; user-select: none;
+}
+.pied .marque { display: flex; align-items: center; gap: .6em; }
+.pied .marque img { height: 1.3em; }
+.couverture .pied, .section .pied { display: none; }
+
+
+/* ---------- Barre d'outils (ajoutée par editeur.js) ---------- */
+.barre {
+  position: fixed; top: 0; left: 0; right: 0; z-index: 100; display: flex; align-items: center; gap: 6px; flex-wrap: wrap;
+  padding: 10px 16px; background: rgba(10, 6, 24, .94); border-bottom: 1px solid rgba(255, 255, 255, .12);
+  font: 13px/1.2 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; color: #fff; backdrop-filter: blur(6px);
+}
+.barre .titre-barre { font-weight: 600; margin-right: 10px; white-space: nowrap; display: flex; align-items: center; gap: 8px; }
+.barre .titre-barre img { height: 18px; }
+.barre a { color: #6EC9E8; text-decoration: none; margin-right: 6px; }
+.barre button, .barre select {
+  font: inherit; color: #fff; background: #1E1E1E; border: 1px solid rgba(255, 255, 255, .18); border-radius: 6px;
+  padding: 6px 10px; cursor: pointer;
+}
+.barre button:hover { border-color: #6EC9E8; }
+.barre button.principal { background: #6EC9E8; color: #0A0618; border-color: #6EC9E8; font-weight: 600; }
+.barre button.actif { background: #478AF4; border-color: #478AF4; }
+.barre .groupe { display: flex; gap: 4px; align-items: center; }
+.barre .groupe-edition { display: none; }
+body.mode-edition .barre .groupe-edition { display: flex; }
+.barre .sep { width: 1px; height: 22px; background: rgba(255, 255, 255, .15); margin: 0 4px; }
+.barre .etat { margin-left: auto; color: #A9B1C6; white-space: nowrap; }
+.barre .etat.modifie { color: #F2B35B; }
+
+/* Mode édition */
+body.mode-edition .diapo { outline: 1px dashed rgba(110, 201, 232, .35); outline-offset: 4px; }
+body.mode-edition .diapo.courante { outline: 2px solid #6EC9E8; }
+body.mode-edition .diapo.deborde { outline: 2px solid #F07167; }
+body.mode-edition .diapo.deborde::before {
+  content: "Contenu trop long pour la diapositive"; position: absolute; top: .6em; right: .8em; z-index: 5;
+  background: #F07167; color: #fff; font-size: .6em; padding: .2em .6em; border-radius: 4px;
+}
+body.mode-edition [contenteditable="true"]:focus { outline: none; }
+
+/* Message temporaire */
+.toast {
+  position: fixed; bottom: 22px; left: 50%; transform: translateX(-50%); z-index: 200; background: #1E1E1E; color: #fff;
+  border: 1px solid #6EC9E8; border-radius: 8px; padding: 10px 16px; font: 14px -apple-system, sans-serif;
+}
+
+/* ---------- Impression / export PDF ---------- */
+@page { size: 13.333in 7.5in; margin: 0; }
+@media print {
+  html, body { background: none !important; }
+  * { -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important; }
+  .barre, .toast, .ecran-seulement { display: none !important; }
+  main.support { max-width: none; width: 13.333in; padding: 0; margin: 0; }
+  .diapo {
+    width: 13.333in; height: 7.5in; aspect-ratio: auto; margin: 0 !important; border-radius: 0; box-shadow: none;
+    outline: none !important; overflow: hidden !important; break-after: page; page-break-after: always; break-inside: avoid;
+  }
+  .diapo:last-child { break-after: auto; page-break-after: auto; }
+  .diapo.deborde::before { display: none; }
+}

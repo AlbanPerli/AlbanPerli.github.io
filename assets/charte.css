@@ -1,0 +1,72 @@
+/* Charte web — Personnel / FormationIA
+   Générée par l'Organisateur : ne pas modifier ici (modifier la charte dans l'Organisateur).
+   Utiliser les variables --c-… plutôt que des couleurs en dur. */
+:root {
+  --c-primaire: #2B59C3;
+  --c-secondaire: #1F2937;
+  --c-accent: #F59E0B;
+  --c-fond: #FFFFFF;
+  --c-surface: #F7F7F5;
+  --c-texte: #1F2328;
+  --c-texte-doux: #6B7280;
+  --c-bordure: #E5E7EB;
+  --c-succes: #2F9A5B;
+  --c-alerte: #C98A1B;
+  --c-erreur: #C0392B;
+  --font-titres: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  --font-texte: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  --taille-texte: 15px;
+  --rayon: 8px;
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+html { font-size: var(--taille-texte); }
+body {
+  margin: 0; background: var(--c-fond); color: var(--c-texte);
+  font-family: var(--font-texte); font-size: 1rem; line-height: 1.5;
+}
+h1, h2, h3, h4 { font-family: var(--font-titres); color: var(--c-secondaire); line-height: 1.25; margin: 0 0 .6em; }
+h1 { font-size: 1.9rem; } h2 { font-size: 1.45rem; } h3 { font-size: 1.15rem; }
+p { margin: 0 0 1em; }
+a { color: var(--c-primaire); }
+small, .muted { color: var(--c-texte-doux); }
+hr { border: 0; border-top: 1px solid var(--c-bordure); margin: 1.5em 0; }
+
+/* en-tête de page avec logo */
+.site-header {
+  display: flex; align-items: center; gap: 16px; padding: 14px 24px;
+  background: var(--c-fond); border-bottom: 1px solid var(--c-bordure);
+}
+.site-header img.logo { height: 40px; width: auto; }
+.site-header .titre { font-family: var(--font-titres); font-weight: 600; color: var(--c-secondaire); font-size: 1.15rem; }
+.container { max-width: 1200px; margin: 0 auto; padding: 24px; }
+
+/* boutons et champs */
+button, .btn {
+  font: inherit; cursor: pointer; display: inline-flex; align-items: center; gap: 6px;
+  padding: .5em 1em; border-radius: var(--rayon); border: 1px solid var(--c-bordure);
+  background: var(--c-fond); color: var(--c-texte); text-decoration: none;
+}
+button:hover, .btn:hover { border-color: var(--c-primaire); }
+.btn-primaire, button.primaire { background: var(--c-primaire); border-color: var(--c-primaire); color: #fff; }
+.btn-primaire:hover, button.primaire:hover { filter: brightness(.95); }
+input, select, textarea {
+  font: inherit; padding: .45em .7em; border: 1px solid var(--c-bordure); border-radius: var(--rayon);
+  background: var(--c-fond); color: var(--c-texte);
+}
+input:focus, select:focus, textarea:focus { outline: 2px solid var(--c-primaire); outline-offset: -1px; }
+
+/* cartes, tableaux, badges, messages */
+.card { background: var(--c-fond); border: 1px solid var(--c-bordure); border-radius: var(--rayon); padding: 16px 18px; }
+.card.surface { background: var(--c-surface); }
+table { border-collapse: collapse; width: 100%; }
+th, td { padding: .55em .75em; border-bottom: 1px solid var(--c-bordure); text-align: left; }
+th { background: var(--c-surface); color: var(--c-secondaire); font-weight: 600; }
+.badge { display: inline-block; padding: .1em .55em; border-radius: 999px; font-size: .8rem;
+  background: var(--c-surface); color: var(--c-texte-doux); border: 1px solid var(--c-bordure); }
+.badge.accent { background: var(--c-accent); border-color: var(--c-accent); color: #fff; }
+.kpi { font-family: var(--font-titres); font-size: 2rem; font-weight: 700; color: var(--c-primaire); }
+.message { padding: .7em 1em; border-radius: var(--rayon); border-left: 4px solid var(--c-primaire); background: var(--c-surface); }
+.message.succes { border-left-color: var(--c-succes); }
+.message.alerte { border-left-color: var(--c-alerte); }
+.message.erreur { border-left-color: var(--c-erreur); }
